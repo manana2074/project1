@@ -1,7 +1,15 @@
 
+from django.utils import timezone
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinLengthValidator, RegexValidator
+
+
+# Validator function
+def validate_past_date(value):
+    if value >= timezone.localdate():
+        raise ValidationError("Date invalide")
 
 
 class User(AbstractUser):
@@ -16,6 +24,9 @@ class Speciality(models.Model):
 
 
 class Doctor(User):
+    class Meta:
+        verbose_name = 'Doctor'
+        verbose_name_plural = 'Doctors'
 
     lisence_number = models.CharField(
         max_length=6,
@@ -38,7 +49,9 @@ class Doctor(User):
 
 
 class Patient(User):
-
+    class Meta:
+        verbose_name = 'Patient'
+        verbose_name_plural = 'Patients'
     national_id = models.CharField(
         max_length=8,
         unique=True
@@ -49,4 +62,6 @@ class Patient(User):
         validators=[RegexValidator(regex=r"^\d{8}$")]
     )
 
-    birth_date = models.DateField()
+    birth_date = models.DateField(
+        validators=[validate_past_date]
+    )
